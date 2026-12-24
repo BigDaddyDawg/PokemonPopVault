@@ -1,4 +1,4 @@
-const CACHE_NAME = "poke-pop-vault-static-v14";
+const CACHE_NAME = "poke-pop-vault-static-v15";
 const CORE_ASSETS = [
   "./",
   "index.html",
@@ -13,6 +13,8 @@ const CORE_ASSETS = [
   "data/coming-soon.json",
   "data/dbz-cards.json",
   "data/dbz-coming-soon.json",
+  "data/httyd-cards.json",
+  "data/httyd-coming-soon.json",
 ];
 
 /** Network-first with offline fallback — keeps HTML/JS/JSON fresh after publishes. */
@@ -77,6 +79,8 @@ self.addEventListener("fetch", (event) => {
     path.endsWith("/coming-soon.json") ||
     path.endsWith("/dbz-cards.json") ||
     path.endsWith("/dbz-coming-soon.json") ||
+    path.endsWith("/httyd-cards.json") ||
+    path.endsWith("/httyd-coming-soon.json") ||
     path.endsWith("/app.js") ||
     path.endsWith("/styles.css") ||
     path.endsWith("/service-worker.js") ||

@@ -29,8 +29,8 @@
       tagline: "Every Pokémon Funko Pop! — your shelf, your story.",
       introLine: "POKÉMON",
       introTag: "Open the collection.",
-      catalogUrl: "./data/cards.json?v=16",
-      comingUrl: "./data/coming-soon.json?v=16",
+      catalogUrl: "./data/cards.json?v=17",
+      comingUrl: "./data/coming-soon.json?v=17",
       wishlistKey: "pokepopvault_wishlist_v1",
       ownedKey: "pokepopvault_owned_v1",
       appSlug: "pokepopvault",
@@ -66,8 +66,8 @@
       tagline: "Every Dragon Ball Funko Pop! — power up your shelf.",
       introLine: "DRAGON BALL",
       introTag: "Summon the collection.",
-      catalogUrl: "./data/dbz-cards.json?v=16",
-      comingUrl: "./data/dbz-coming-soon.json?v=16",
+      catalogUrl: "./data/dbz-cards.json?v=17",
+      comingUrl: "./data/dbz-coming-soon.json?v=17",
       wishlistKey: "dbzpopvault_wishlist_v1",
       ownedKey: "dbzpopvault_owned_v1",
       appSlug: "dbzpopvault",
@@ -100,6 +100,46 @@
         { story: "Goku", title: "Goku", kicker: "Saiyan", className: "fav-pika" },
         { story: "Vegeta", title: "Vegeta", kicker: "Prince", className: "fav-lucario" },
         { story: "Frieza", title: "Frieza", kicker: "Emperor", className: "fav-char" },
+      ],
+    },
+    httyd: {
+      id: "httyd",
+      tabLabel: "Dragons",
+      brand: "Dragon Pop Vault",
+      tagline: "Every How to Train Your Dragon Funko Pop! — your shelf, your story.",
+      introLine: "HOW TO TRAIN YOUR DRAGON",
+      introTag: "Open the collection.",
+      catalogUrl: "./data/httyd-cards.json?v=1",
+      comingUrl: "./data/httyd-coming-soon.json?v=1",
+      wishlistKey: "httydpopvault_wishlist_v1",
+      ownedKey: "httydpopvault_owned_v1",
+      appSlug: "httydpopvault",
+      shopUrl: "https://funko.com/gb/search?q=how+to+train+your+dragon",
+      themeColor: "#1f8a5f",
+      toastWord: "Trained!",
+      progressWord: "trained",
+      storyLabel: "Character",
+      storyAll: "All characters",
+      seriesLabel: "Line",
+      seriesAll: "All lines",
+      seriesOptions: [
+        { code: "ANIM", name: "Animated Trilogy" },
+        { code: "LIVE", name: "Live Action (2025)" },
+      ],
+      favHeading: "Top picks",
+      favBlurb: "Jump to the dragons and riders on your radar.",
+      comingScout: "Scouting the next wave of HTTYD Pops…",
+      revealsEmpty: "No early Pop art yet — as soon as new How to Train Your Dragon figures are teased, they’ll land here.",
+      emptySearch: "No Pops match that search. Try another search tip.",
+      modalStoryFallback: "How to Train Your Dragon",
+      footerMain: "Dragon Pop Vault · fan gallery · data via Funko.com & community checklists",
+      footerFine:
+        "Market values are approximate GBP from recent sales, converted from USD. How to Train Your Dragon and Funko Pop! are trademarks of their respective owners. Not affiliated with DreamWorks Animation, Universal Pictures, or Funko.",
+      confetti: ["#1f8a5f", "#ffffff", "#2ec4b6", "#15151c", "#ff6b6b"],
+      favorites: [
+        { story: "Toothless", title: "Toothless", kicker: "Night Fury", className: "fav-pika" },
+        { story: "Hiccup", title: "Hiccup", kicker: "Dragon Rider", className: "fav-lucario" },
+        { story: "Light Fury", title: "Light Fury", kicker: "Light Fury", className: "fav-char" },
       ],
     },
   };
@@ -209,6 +249,7 @@
     footerFine: document.getElementById("footerFine"),
     universePokemon: document.getElementById("universePokemon"),
     universeDragonball: document.getElementById("universeDragonball"),
+    universeHttyd: document.getElementById("universeHttyd"),
     universeTransition: document.getElementById("universeTransition"),
     themeColorMeta: document.querySelector('meta[name="theme-color"]'),
     installBanner: document.getElementById("installBanner"),
@@ -869,6 +910,7 @@
 
     els.universePokemon?.addEventListener("click", () => switchUniverse("pokemon"));
     els.universeDragonball?.addEventListener("click", () => switchUniverse("dragonball"));
+    els.universeHttyd?.addEventListener("click", () => switchUniverse("httyd"));
 
     els.grid.addEventListener("click", onGridClick);
     els.ownedGrid?.addEventListener("click", onGridClick);
@@ -1931,7 +1973,7 @@
 
     const selectedFinish = els.rarityFilter.value;
     const frag = document.createDocumentFragment();
-    const nestBySeries = universeId === "dragonball";
+    const nestBySeries = Array.isArray(universe.seriesOptions) && universe.seriesOptions.length > 0;
 
     if (!nestBySeries) {
       const { groups, extras } = groupByFinish(filtered);

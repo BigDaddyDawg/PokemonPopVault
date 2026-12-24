@@ -1,6 +1,6 @@
 # Poké Pop Vault
 
-A static gallery of every Pokémon Funko Pop! ever released — browse by series, variant, or species, and tap any Pop to see its details.
+A static gallery of every Pokémon, Dragon Ball, and How to Train Your Dragon Funko Pop! ever released — browse by series, variant, or character, and tap any Pop to see its details.
 
 ## Live site
 
