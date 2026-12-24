@@ -28,6 +28,12 @@ jobs:
       - name: Refresh Dragon Ball coming-soon
         if: ${{ !cancelled() }}
         run: python scripts/refresh_dbz_coming_soon.py
+      - name: Refresh prices from eBay
+        if: ${{ !cancelled() }}
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: python scripts/refresh_ebay_prices.py
       - name: Commit if changed
         if: ${{ !cancelled() }}
         run: |
