@@ -1,4 +1,4 @@
-const CACHE_NAME = "poke-pop-vault-static-v12";
+const CACHE_NAME = "poke-pop-vault-static-v13";
 const CORE_ASSETS = [
   "./",
   "index.html",

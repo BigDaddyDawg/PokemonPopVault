@@ -254,7 +254,8 @@
 
   async function boot() {
     try {
-      const res = await fetch(universe.catalogUrl);
+      // Revalidate every launch, so a refresh shows without waiting for the browser cache.
+      const res = await fetch(universe.catalogUrl, { cache: "no-cache" });
       if (!res.ok) throw new Error(`Failed to load catalog (${res.status})`);
       catalog = await res.json();
       await initFamilyVault();
