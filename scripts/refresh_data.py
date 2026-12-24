@@ -406,14 +406,16 @@ def scrape_funko() -> list[dict]:
             if len(items) < 8:
                 break
             time.sleep(0.25)
-    # de-dupe
-    seen = set()
-    out = []
+    # De-dupe. A Pop that is out in either store counts as released: the US
+    # store can still say "Coming Soon" after the UK one has it in stock.
+    by_pid: dict[str, dict] = {}
     for it in all_items:
-        if it["pid"] in seen:
-            continue
-        seen.add(it["pid"])
-        out.append(it)
+        prev = by_pid.get(it["pid"])
+        if prev is None:
+            by_pid[it["pid"]] = it
+        elif prev["soon"] and not it["soon"]:
+            by_pid[it["pid"]] = {**it, "url": prev["url"] or it["url"]}
+    out = list(by_pid.values())
     print(f"  funko pops: {len(out)}")
     return out
 
