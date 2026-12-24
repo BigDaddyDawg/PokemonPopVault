@@ -1279,6 +1279,16 @@ html[data-universe="httyd"] .series-title {
   z-index: 1;
 }
 
+.chase-badge {
+  position: absolute;
+  top: -2px;
+  left: 2px;
+  z-index: 3;
+  font-size: 1rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
 .card img {
   width: auto;
   max-width: 100%;
@@ -1553,9 +1563,20 @@ html[data-universe="httyd"] .series-title {
   color: #ffffff;
 }
 
+.hide-toggle {
+  color: var(--muted);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.hide-toggle.is-on {
+  color: #ffffff;
+  border-color: transparent;
+  background: linear-gradient(135deg, #8a8a94, var(--ink) 65%);
+}
+
 .modal-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 0.6rem;
   margin-top: 1.1rem;
 }

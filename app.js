@@ -33,6 +33,7 @@
       comingUrl: "./data/coming-soon.json?v=17",
       wishlistKey: "pokepopvault_wishlist_v1",
       ownedKey: "pokepopvault_owned_v1",
+      hiddenKey: "pokepopvault_hidden_v1",
       appSlug: "pokepopvault",
       shopUrl: "https://funko.com/gb/search?q=pokemon",
       themeColor: "#ee1515",
@@ -70,6 +71,7 @@
       comingUrl: "./data/dbz-coming-soon.json?v=17",
       wishlistKey: "dbzpopvault_wishlist_v1",
       ownedKey: "dbzpopvault_owned_v1",
+      hiddenKey: "dbzpopvault_hidden_v1",
       appSlug: "dbzpopvault",
       shopUrl: "https://funko.com/gb/search?q=dragon+ball",
       themeColor: "#f57c00",
@@ -113,6 +115,7 @@
       comingUrl: "./data/httyd-coming-soon.json?v=2",
       wishlistKey: "httydpopvault_wishlist_v1",
       ownedKey: "httydpopvault_owned_v1",
+      hiddenKey: "httydpopvault_hidden_v1",
       appSlug: "httydpopvault",
       shopUrl: "https://funko.com/gb/search?q=how+to+train+your+dragon",
       themeColor: "#1f8a5f",
@@ -160,6 +163,7 @@
   let SHOP_URL = universe.shopUrl;
   let WISHLIST_KEY = universe.wishlistKey;
   let OWNED_KEY = universe.ownedKey;
+  let HIDDEN_KEY = universe.hiddenKey;
   let switchingUniverse = false;
   let uiBound = false;
 
@@ -188,6 +192,7 @@
     modalPrice: document.getElementById("modalPrice"),
     modalWish: document.getElementById("modalWish"),
     modalOwn: document.getElementById("modalOwn"),
+    modalHide: document.getElementById("modalHide"),
     panelCollection: document.getElementById("panelCollection"),
     panelOwned: document.getElementById("panelOwned"),
     panelWishlist: document.getElementById("panelWishlist"),
@@ -282,12 +287,16 @@
   /** @type {Set<string>} */
   let wishlist = new Set();
   /** @type {Set<string>} */
+  let hidden = new Set();
+  /** @type {Set<string>} */
   let owned = new Set();
   /** @type {string | null} */
   let modalCardId = null;
   let activeTab = "collection";
   /** @type {ReturnType<typeof window.FamilyListSync.create> | null} */
   let wishSync = null;
+  /** @type {ReturnType<typeof window.FamilyListSync.create> | null} */
+  let hideSync = null;
   /** @type {ReturnType<typeof window.FamilyListSync.create> | null} */
   let ownedSync = null;
 
@@ -296,6 +305,7 @@
   playIntro();
   loadWishlist();
   loadOwned();
+  loadHidden();
   boot();
   initInstallPrompt();
 
@@ -569,14 +579,17 @@
       SHOP_URL = universe.shopUrl;
       WISHLIST_KEY = universe.wishlistKey;
       OWNED_KEY = universe.ownedKey;
+      HIDDEN_KEY = universe.hiddenKey;
       try {
         localStorage.setItem(UNIVERSE_KEY, universeId);
       } catch (_) {}
 
       if (wishSync?.unsubscribe) wishSync.unsubscribe();
       if (ownedSync?.unsubscribe) ownedSync.unsubscribe();
+      if (hideSync?.unsubscribe) hideSync.unsubscribe();
       wishSync = null;
       ownedSync = null;
+      hideSync = null;
 
       comingLoaded = false;
       comingBusy = false;
@@ -593,6 +606,7 @@
       if (els.ownFilter) els.ownFilter.value = "";
       loadWishlist();
       loadOwned();
+      loadHidden();
       await boot();
       showTab("collection");
       burstConfetti();
@@ -712,10 +726,22 @@
         if (modalCardId) syncModalOwnBtn();
       },
     });
+    hideSync = window.FamilyListSync.create({
+      app: universe.appSlug,
+      listType: "hidden",
+      storageKey: HIDDEN_KEY,
+      onRemoteChange: (ids) => {
+        hidden = new Set(ids.map(String));
+        applyFilters();
+        if (modalCardId) syncModalHideBtn();
+      },
+    });
     wishlist = await wishSync.hydrate(wishlist);
     owned = await ownedSync.hydrate(owned);
+    hidden = await hideSync.hydrate(hidden);
     wishSync.subscribe();
     ownedSync.subscribe();
+    hideSync.subscribe();
   }
 
   function loadWishlist() {
@@ -752,12 +778,46 @@
     }
   }
 
+  function loadHidden() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(HIDDEN_KEY) || "[]");
+      hidden = new Set((Array.isArray(raw) ? raw : []).map(String));
+    } catch {
+      hidden = new Set();
+    }
+  }
+
+  function saveHidden() {
+    try {
+      localStorage.setItem(HIDDEN_KEY, JSON.stringify([...hidden]));
+    } catch (err) {
+      console.warn("Could not save hidden list", err);
+    }
+  }
+
   function isWished(id) {
     return wishlist.has(String(id));
   }
 
   function isOwned(id) {
     return owned.has(String(id));
+  }
+
+  function isHiddenPop(id) {
+    return hidden.has(String(id));
+  }
+
+  function toggleHidden(id) {
+    const key = String(id);
+    if (hidden.has(key)) hidden.delete(key);
+    else hidden.add(key);
+    saveHidden();
+    if (hideSync) hideSync.setItem(key, hidden.has(key));
+    if (modalCardId === key) syncModalHideBtn();
+    if (activeTab === "collection") applyFilters();
+    if (activeTab === "new") renderNew();
+    if (activeTab === "foryou") renderForYou();
+    return hidden.has(key);
   }
 
   function toggleWish(id) {
@@ -930,6 +990,11 @@
     els.modalOwn?.addEventListener("click", () => {
       if (modalCardId) toggleOwn(modalCardId);
     });
+    els.modalHide?.addEventListener("click", () => {
+      if (!modalCardId) return;
+      const nowHidden = toggleHidden(modalCardId);
+      if (nowHidden && els.modal?.open) els.modal.close();
+    });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && els.modal.open) els.modal.close();
     });
@@ -1080,6 +1145,14 @@
     els.modalOwn.textContent = on ? "Remove from owned" : "Mark owned";
   }
 
+  function syncModalHideBtn() {
+    if (!els.modalHide || !modalCardId) return;
+    const on = isHiddenPop(modalCardId);
+    els.modalHide.classList.toggle("is-on", on);
+    els.modalHide.setAttribute("aria-pressed", on ? "true" : "false");
+    els.modalHide.textContent = on ? "Interested after all" : "Not interested";
+  }
+
   function updateTrackerChrome() {
     const wishN = wishlist.size;
     const ownedN = owned.size;
@@ -1149,6 +1222,11 @@
     }
   }
 
+  function isChase(card) {
+    if ((card?.rarity || "").trim() === "Chase") return true;
+    return /\bchase\b/i.test(`${card?.version || ""} ${card?.fullName || ""}`);
+  }
+
   function finishOf(card) {
     const type = (card?.type || "").toLowerCase();
     if (type.includes("jumbo")) return "Jumbo";
@@ -1210,10 +1288,15 @@
     btn.type = "button";
     btn.className = "card";
     btn.dataset.id = String(card.id);
-    btn.setAttribute("aria-label", `${card.fullName}, ${finish}${price ? `, ${price}` : ""}`);
+    btn.setAttribute(
+      "aria-label",
+      `${card.fullName}, ${finish}${isChase(card) ? ", Chase variant" : ""}${price ? `, ${price}` : ""}`
+    );
+    const chase = isChase(card);
     btn.innerHTML = `
       <span class="card-figure">
         <img src="${escapeAttr(card.thumb || card.full)}" alt="" loading="lazy" decoding="async" width="140" height="140" />
+        ${chase ? '<span class="chase-badge" title="Chase variant — the rare pull from this wave">🍀</span>' : ""}
       </span>
       <span class="shelf-ledge" aria-hidden="true"></span>
       <span class="card-caption">
@@ -1299,7 +1382,7 @@
   function newlyListed() {
     const cutoff = Date.now() - NEW_FOR_DAYS * 86400000;
     return (catalog?.cards || [])
-      .filter((c) => c.firstListed && Date.parse(c.firstListed) >= cutoff)
+      .filter((c) => c.firstListed && Date.parse(c.firstListed) >= cutoff && !isHiddenPop(c.id))
       .sort(
         (a, b) =>
           b.firstListed.localeCompare(a.firstListed) ||
@@ -1545,6 +1628,7 @@
     for (const card of catalog.cards) {
       if (isOwned(card.id)) continue;
       if (!isWishable(card.id)) continue;
+      if (isHiddenPop(card.id)) continue;
       const { score, reason } = scoreRecommendation(card, taste);
       if (score < 8) continue;
       scored.push({ card, score, reason });
@@ -1866,6 +1950,8 @@
         if (shelf === "owned" && !isOwned(c.id)) return false;
         if (shelf === "missing" && isOwned(c.id)) return false;
         if (shelf === "wishlist" && !isWished(c.id)) return false;
+        if (shelf === "hidden" && !isHiddenPop(c.id)) return false;
+        if (shelf !== "hidden" && isHiddenPop(c.id)) return false;
         if (q) {
           const hay = `${c.fullName} ${c.name} ${c.version} ${c.story} ${c.color || ""} ${finishOf(c)}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -1908,6 +1994,7 @@
     if (els.ownFilter?.value === "owned") parts.push("Owned");
     if (els.ownFilter?.value === "missing") parts.push("Not owned");
     if (els.ownFilter?.value === "wishlist") parts.push("On wishlist");
+    if (els.ownFilter?.value === "hidden") parts.push("Not interested");
     if (els.search.value.trim()) parts.push(`“${els.search.value.trim()}”`);
 
     const ownedN = owned.size;
@@ -2051,7 +2138,7 @@
     els.modalStory.textContent = card.story || universe.modalStoryFallback;
     els.modalName.textContent = card.name || card.fullName;
     els.modalVersion.textContent = card.version ? card.version : card.fullName;
-    els.modalRarity.textContent = finishOf(card);
+    els.modalRarity.textContent = isChase(card) ? `${finishOf(card)} 🍀` : finishOf(card);
     els.modalSet.textContent = card.setName || card.setCode || "—";
     els.modalType.textContent = card.type || "—";
     els.modalColor.textContent = card.color || "—";
@@ -2068,6 +2155,10 @@
     if (els.modalOwn) {
       els.modalOwn.hidden = !trackable;
       syncModalOwnBtn();
+    }
+    if (els.modalHide) {
+      els.modalHide.hidden = !trackable;
+      syncModalHideBtn();
     }
     if (typeof els.modal.showModal === "function") els.modal.showModal();
   }

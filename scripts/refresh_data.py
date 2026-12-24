@@ -106,6 +106,7 @@ def classify_rarity(version: str, exclusive: str, slug: str = "", number: int | 
         ("soft color", "Soft Color"),
         ("metallic", "Metallic"),
         ("silver metallic", "Metallic"),
+        ("chase", "Chase"),
     ]:
         if key in blob:
             return label
