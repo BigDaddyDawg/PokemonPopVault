@@ -22,12 +22,18 @@ jobs:
       - name: Refresh Dragon Ball catalogue
         if: ${{ !cancelled() }}
         run: python scripts/refresh_dbz_data.py
+      - name: Refresh How to Train Your Dragon catalogue
+        if: ${{ !cancelled() }}
+        run: python scripts/refresh_htyd_data.py
       - name: Refresh coming-soon
         if: ${{ !cancelled() }}
         run: python scripts/refresh_coming_soon.py
       - name: Refresh Dragon Ball coming-soon
         if: ${{ !cancelled() }}
         run: python scripts/refresh_dbz_coming_soon.py
+      - name: Refresh How to Train Your Dragon coming-soon
+        if: ${{ !cancelled() }}
+        run: python scripts/refresh_htyd_coming_soon.py
       - name: Refresh prices from eBay
         if: ${{ !cancelled() }}
         env:
@@ -39,7 +45,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/cards.json data/coming-soon.json data/dbz-cards.json data/dbz-coming-soon.json || true
+          git add data/cards.json data/coming-soon.json data/dbz-cards.json data/dbz-coming-soon.json data/httyd-cards.json data/httyd-coming-soon.json || true
           if git diff --staged --quiet; then
             echo "No catalogue changes"
           else

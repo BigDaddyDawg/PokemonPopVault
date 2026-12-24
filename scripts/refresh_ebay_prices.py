@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / "data"
-CATALOGUES = ["cards.json", "dbz-cards.json"]
+CATALOGUES = ["cards.json", "dbz-cards.json", "httyd-cards.json"]
 TOKEN_URL = "https://api.ebay.com/identity/v1/oauth2/token"
 SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search"
 SCOPE = "https://api.ebay.com/oauth/api_scope"
