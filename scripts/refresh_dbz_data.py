@@ -12,6 +12,7 @@ import re
 import time
 import urllib.parse
 import urllib.request
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -801,7 +802,16 @@ def parse_title_fields(title: str, slug: str) -> tuple[str, str, str]:
     return name.strip() or base, version, exclusive
 
 
+def shop_id(pid: str) -> int:
+    """Same id on every run (Python's hash() changes each time)."""
+    return int(pid) if pid.isdigit() else zlib.crc32(pid.encode())
+
+
 def build_cards(pc_rows: list[dict], funko_rows: list[dict]) -> list[dict]:
+    # Owned and wishlist marks are stored by id, so a shop Pop must keep its id.
+    path = DATA / "dbz-cards.json"
+    previous = json.loads(path.read_text(encoding="utf-8"))["cards"] if path.exists() else []
+    shop_ids = {c["fullName"]: c["id"] for c in previous if c.get("source") == "funko"}
     cards = []
     seen_keys: set[str] = set()
 
@@ -893,7 +903,7 @@ def build_cards(pc_rows: list[dict], funko_rows: list[dict]) -> list[dict]:
                 for c in already
             ):
                 continue
-        cid = abs(hash(fr["pid"])) % (10**9)
+        cid = shop_ids.get(fr["name"]) or shop_id(fr["pid"])
         draft = {
                 "id": cid,
                 "fullName": fr["name"],

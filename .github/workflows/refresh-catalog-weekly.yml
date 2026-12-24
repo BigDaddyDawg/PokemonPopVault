@@ -20,12 +20,16 @@ jobs:
       - name: Refresh full catalogue
         run: python scripts/refresh_data.py
       - name: Refresh Dragon Ball catalogue
+        if: ${{ !cancelled() }}
         run: python scripts/refresh_dbz_data.py
       - name: Refresh coming-soon
+        if: ${{ !cancelled() }}
         run: python scripts/refresh_coming_soon.py
       - name: Refresh Dragon Ball coming-soon
+        if: ${{ !cancelled() }}
         run: python scripts/refresh_dbz_coming_soon.py
       - name: Commit if changed
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

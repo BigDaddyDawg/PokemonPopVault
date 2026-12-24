@@ -13,6 +13,7 @@ import re
 import time
 import urllib.parse
 import urllib.request
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -27,10 +28,16 @@ UA = {
     )
 }
 PC_CONSOLE = "https://www.pricecharting.com/console/funko-pop-games"
-FUNKO_SEARCH = (
+# The US and UK stores stock different Pops, so read both.
+FUNKO_SEARCHES = [
     "https://funko.com/on/demandware.store/Sites-FunkoUS-Site/default/"
-    "Search-UpdateGrid?q=pokemon&start={start}&sz=48"
-)
+    "Search-UpdateGrid?q=pokemon&start={start}&sz=48",
+    "https://funko.com/on/demandware.store/Sites-FunkoEU-Site/en_GB/"
+    "Search-UpdateGrid?q=pokemon&start={start}&sz=48",
+]
+# Every Pokémon species, so a new Pop does not need a checklist entry to appear.
+SPECIES_PATH = Path(__file__).resolve().parent / "pokemon_species.txt"
+FIRST_POKEMON_NUMBER = 353
 
 
 def fetch(url: str, data: bytes | None = None) -> str:
@@ -47,6 +54,11 @@ def slugify(s: str) -> str:
     s = s.lower().replace("é", "e").replace(".", "")
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
     return s
+
+
+def load_species() -> set[str]:
+    lines = SPECIES_PATH.read_text(encoding="utf-8").splitlines()
+    return {slugify(line) for line in lines if line.strip()}
 
 
 def checklist_jumbo_numbers() -> set[int]:
@@ -250,11 +262,17 @@ def usd_to_gbp(usd: float | None, rate: float) -> float | None:
     return round(usd * rate, 2)
 
 
-def scrape_pricecharting() -> list[dict]:
+def scrape_pricecharting() -> tuple[list[dict], bool]:
+    """Return the rows and whether the whole list was read."""
     print("Scraping PriceCharting Funko POP Games…")
     all_rows: list[dict] = []
     seen_ids: set[str] = set()
-    html = fetch(PC_CONSOLE + "?sort=name")
+    try:
+        html = fetch(PC_CONSOLE + "?sort=name")
+    except Exception as exc:  # noqa: BLE001
+        print(f"::warning::PriceCharting refused the request ({exc}); keeping its existing Pops")
+        return [], False
+    complete = True
     cursor = 0
     while True:
         rows = parse_pc_rows(html)
@@ -283,11 +301,12 @@ def scrape_pricecharting() -> list[dict]:
         try:
             html = fetch(PC_CONSOLE, data=body)
         except Exception as exc:  # noqa: BLE001
-            print(f"  stop at cursor {cursor}: {exc}")
+            print(f"::warning::PriceCharting stopped at cursor {cursor}: {exc}")
+            complete = False
             break
         if cursor > 5000:
             break
-    return all_rows
+    return all_rows, complete and bool(all_rows)
 
 
 def parse_funko_tiles(html: str) -> list[dict]:
@@ -310,7 +329,7 @@ def parse_funko_tiles(html: str) -> list[dict]:
             name = re.sub(r",\s*,?\s*hi-res view.*$", "", a, flags=re.I).strip(" ,")
             if name:
                 break
-        href = re.search(r'href="(/[^"]+\.html)"', block)
+        href = re.search(r'href="(?:https://funko\.com)?(/[^"]+\.html)"', block)
         imgs = [
             html_lib.unescape(u)
             for u in re.findall(
@@ -339,6 +358,9 @@ def parse_funko_tiles(html: str) -> list[dict]:
                 "url": ("https://funko.com" + href.group(1)) if href else None,
                 "thumb": thumb,
                 "full": full,
+                "soon": bool(
+                    re.search(r"pre-?order|coming soon|notify|backorder", block, re.I)
+                ),
             }
         )
     # de-dupe
@@ -364,24 +386,25 @@ def scrape_funko() -> list[dict]:
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
     }
-    for start in range(0, 400, 48):
-        try:
-            req = urllib.request.Request(
-                FUNKO_SEARCH.format(start=start), headers=browser_ua
-            )
-            with urllib.request.urlopen(req, timeout=90) as resp:
-                html = resp.read().decode("utf-8", "ignore")
-        except Exception as exc:  # noqa: BLE001
-            print(f"  funko fetch failed at {start}: {exc}")
-            break
-        items = parse_funko_tiles(html)
-        print(f"  start {start}: {len(items)}")
-        if not items:
-            break
-        all_items.extend(items)
-        if len(items) < 8:
-            break
-        time.sleep(0.25)
+    for search in FUNKO_SEARCHES:
+        for start in range(0, 400, 48):
+            try:
+                req = urllib.request.Request(
+                    search.format(start=start), headers=browser_ua
+                )
+                with urllib.request.urlopen(req, timeout=90) as resp:
+                    html = resp.read().decode("utf-8", "ignore")
+            except Exception as exc:  # noqa: BLE001
+                print(f"  funko fetch failed at {start}: {exc}")
+                break
+            items = parse_funko_tiles(html)
+            print(f"  start {start}: {len(items)}")
+            if not items:
+                break
+            all_items.extend(items)
+            if len(items) < 8:
+                break
+            time.sleep(0.25)
     # de-dupe
     seen = set()
     out = []
@@ -396,6 +419,29 @@ def scrape_funko() -> list[dict]:
 
 def checklist_pokemon_names() -> set[str]:
     return {slugify(n) for _, n, _, _ in CHECKLIST if n}
+
+
+def shop_id(pid: str) -> int:
+    """Same id on every run (Python's hash() changes each time)."""
+    return int(pid) if pid.isdigit() else zlib.crc32(pid.encode())
+
+
+def is_new_species_row(row: dict, species: set[str]) -> bool:
+    """A Pop whose title is exactly a species name, e.g. "Gallade [10 Inch] #1234"."""
+    if not row["number"] or row["number"] < FIRST_POKEMON_NUMBER:
+        return False
+    base = re.sub(r"\s*#\d+\s*$", "", row["title"])
+    base = slugify(re.sub(r"\s*[\[(].*$", "", base))
+    base = re.sub(r"^(alolan|galarian|hisuian|paldean|mega)-", "", base)
+    return base in species
+
+
+def is_pokemon_funko_item(item: dict, species: set[str]) -> bool:
+    name = f"-{slugify(item['name'])}-"
+    if any(f"-{sp}-" in name for sp in species):
+        return True
+    # Packshots are named like 91660_Pokemon_S25_Gallade_POP_GLAM-1-WEB.png
+    return bool(re.search(r"/\d+[a-z]*_Pokemon_[^/]*POP", item["thumb"], re.I))
 
 
 def is_pokemon_pc_row(row: dict, poke_slugs: set[str], checklist_nums: set[int]) -> bool:
@@ -467,14 +513,24 @@ def match_checklist(row: dict) -> tuple[str, str, str, int | None]:
     return name, version, "", num
 
 
-def build_cards(pc_rows: list[dict], funko_rows: list[dict]) -> list[dict]:
+def build_cards(
+    pc_rows: list[dict],
+    funko_rows: list[dict],
+    previous: list[dict],
+    pc_complete: bool,
+) -> list[dict]:
+    species = load_species()
+    # Owned and wishlist marks are stored by id, so a shop Pop must keep its id.
+    shop_ids = {c["fullName"]: c["id"] for c in previous if c.get("source") == "funko"}
     poke_slugs = checklist_pokemon_names()
     checklist_nums = {n for n, _, _, _ in CHECKLIST if n}
     cards = []
     seen_keys: set[str] = set()
 
     for row in pc_rows:
-        if not is_pokemon_pc_row(row, poke_slugs, checklist_nums):
+        if not is_pokemon_pc_row(
+            row, poke_slugs, checklist_nums
+        ) and not is_new_species_row(row, species):
             continue
         if not row.get("thumb"):
             continue
@@ -523,6 +579,14 @@ def build_cards(pc_rows: list[dict], funko_rows: list[dict]) -> list[dict]:
             }
         )
 
+    if not pc_complete:
+        scraped = {c["id"] for c in cards}
+        cards.extend(
+            c
+            for c in previous
+            if c.get("source") == "pricecharting" and c["id"] not in scraped
+        )
+
     # Add Funko shop items not already present (new releases / soft colors / jumbos)
     for fr in funko_rows:
         raw = fr["name"]
@@ -532,13 +596,11 @@ def build_cards(pc_rows: list[dict], funko_rows: list[dict]) -> list[dict]:
         vm = re.match(r"^(.+?)\s*\((.+)\)\s*$", raw)
         if vm:
             name, version = vm.group(1).strip(), vm.group(2).strip()
-        # Must be a known Pokémon or contain Pokemon branding already filtered
-        if slugify(name) not in poke_slugs and not any(
-            slugify(name).startswith(ps) for ps in poke_slugs
-        ):
-            # Charmeleon etc may be in checklist with number 0
-            if slugify(name) not in {slugify(n) for _, n, _, _ in CHECKLIST}:
-                continue
+        if not is_pokemon_funko_item(fr, species):
+            continue
+        # Unreleased Pops belong to the Coming Soon tab until they ship.
+        if fr["soon"] and fr["name"] not in shop_ids:
+            continue
         pop_type = classify_type(version, fr["name"], number=None)
         rarity = classify_rarity(version, "", fr.get("name") or "", None)
         # Skip shop listings that only restate a Pokémon already in the catalog.
@@ -552,12 +614,15 @@ def build_cards(pc_rows: list[dict], funko_rows: list[dict]) -> list[dict]:
             if any(
                 ver_s in slugify(c.get("version") or "")
                 or ver_s in slugify(c.get("rarity") or "")
-                or slugify(c.get("rarity") or "") == slugify(rarity)
+                or (
+                    c.get("source") != "funko"
+                    and slugify(c.get("rarity") or "") == slugify(rarity)
+                )
                 for c in already
             ):
                 continue
         sc = set_code_for(pop_type)
-        cid = abs(hash(fr["pid"])) % (10**9)
+        cid = shop_ids.get(fr["name"]) or shop_id(fr["pid"])
         cards.append(
             {
                 "id": cid,
@@ -633,25 +698,29 @@ def dedupe_cards(cards: list[dict]) -> list[dict]:
 
     # Numberless Funko rows only if no same species+finish exists.
     existing = {(slugify(c.get("name") or ""), finish_key(c)) for c in out}
+    seen_forms: set[tuple] = set()
     for c in numberless:
         key = (slugify(c.get("name") or ""), finish_key(c))
-        if key in existing:
+        form = (*key, slugify(c.get("version") or ""))
+        if key in existing or form in seen_forms:
             continue
         out.append(c)
-        existing.add(key)
+        seen_forms.add(form)
 
     return out
 
 
 def main() -> None:
     DATA.mkdir(exist_ok=True)
-    pc_rows = scrape_pricecharting()
+    path = DATA / "cards.json"
+    previous = json.loads(path.read_text(encoding="utf-8"))["cards"] if path.exists() else []
+    pc_rows, pc_complete = scrape_pricecharting()
     rate = fetch_usd_gbp_rate()
     print(f"USD->GBP rate: {rate}")
     for row in pc_rows:
         row["priceGbp"] = usd_to_gbp(row.get("priceUsd"), rate)
     funko_rows = scrape_funko()
-    cards = build_cards(pc_rows, funko_rows)
+    cards = build_cards(pc_rows, funko_rows, previous, pc_complete)
     cards = [
         c
         for c in cards
@@ -708,7 +777,10 @@ def main() -> None:
             "images": "PriceCharting + Funko.com",
         },
     }
-    path = DATA / "cards.json"
+    known = {c["id"] for c in previous}
+    for c in cards:
+        if c["id"] not in known:
+            print(f"  new: {c['fullName']} ({c['source']})")
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {path} ({path.stat().st_size:,} bytes, {out['count']} pops)")
 

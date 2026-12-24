@@ -28,7 +28,7 @@ def main() -> None:
     cards = catalog.get("cards") or []
     by_id = {str(c.get("id")): c for c in cards}
 
-    pc_rows = scrape_pricecharting()
+    pc_rows, _complete = scrape_pricecharting()
     rate = fetch_usd_gbp_rate()
     print(f"USD->GBP rate: {rate}")
 
