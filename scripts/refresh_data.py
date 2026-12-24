@@ -596,6 +596,10 @@ def build_cards(
         vm = re.match(r"^(.+?)\s*\((.+)\)\s*$", raw)
         if vm:
             name, version = vm.group(1).strip(), vm.group(2).strip()
+        # "Jumbo Ninetales" is the 10 inch Ninetales, not a separate species.
+        jm = re.match(r"^Jumbo\s+(.+)$", name, re.I)
+        if jm:
+            name, version = jm.group(1), f"Jumbo {version}".strip()
         if not is_pokemon_funko_item(fr, species):
             continue
         # Unreleased Pops belong to the Coming Soon tab until they ship.
@@ -616,6 +620,7 @@ def build_cards(
                 or ver_s in slugify(c.get("rarity") or "")
                 or (
                     c.get("source") != "funko"
+                    and c.get("type") == pop_type
                     and slugify(c.get("rarity") or "") == slugify(rarity)
                 )
                 for c in already
