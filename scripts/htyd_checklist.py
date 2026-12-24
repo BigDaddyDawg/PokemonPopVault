@@ -52,6 +52,8 @@ CHECKLIST: list[tuple[int | None, str, str, str, str, str, str]] = [
      "https://cconnect.s3.amazonaws.com/wp-content/uploads/2019/02/Funko-Pop-How-to-Train-Your-Dragon-Hidden-World-727-Night-Lights.jpg"),
     (728, "Night Lights", "Bam", "ANIM", "", "Night Lights",
      "https://cconnect.s3.amazonaws.com/wp-content/uploads/2019/02/Funko-Pop-How-to-Train-Your-Dragon-Hidden-World-728-Night-Lights.jpg"),
+    (123, "Hiccup with Toothless", "Deluxe Pop! Rides", "ANIM", "", "Hiccup & Toothless",
+     "https://www.pro-bems.com/IMAGES/images_1/FIGFUN81181/m/FIGFUN81181_1.png"),
     # --- How to Train Your Dragon (2025 live action) ---
     (1790, "Hiccup", "", "LIVE", "", "Hiccup",
      "https://funko.com/on/demandware.static/-/Sites-funko-master-catalog/default/dwb3e9f31c/images/funko/upload/83454_HTTYDLA_Hiccup_POP_GLAM-WEB.png"),
