@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Russo+One&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
   <script>
     try {
       const saved = localStorage.getItem("ppv_universe_v1");
@@ -177,6 +177,7 @@
           <option value="owned">Owned</option>
           <option value="missing">Not owned</option>
           <option value="wishlist">On wishlist</option>
+          <option value="hidden">Not interested</option>
         </select>
       </label>
       <button type="button" class="clear-btn" id="clearFilters">Clear</button>
@@ -362,6 +363,7 @@
         <div class="modal-actions">
           <button type="button" class="wish-toggle" id="modalOwn" aria-pressed="false">Mark owned</button>
           <button type="button" class="wish-toggle" id="modalWish" aria-pressed="false">Add to wishlist</button>
+          <button type="button" class="wish-toggle hide-toggle" id="modalHide" aria-pressed="false">Not interested</button>
         </div>
       </div>
     </div>
@@ -370,12 +372,12 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="family-vault-config.js"></script>
   <script src="family-list-sync.js?v=shared3"></script>
-  <script src="app.js?v=ui22" defer></script>
+  <script src="app.js?v=ui23" defer></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker
-          .register("service-worker.js?v=16")
+          .register("service-worker.js?v=17")
           .then((reg) => {
             if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
             reg.update().catch(() => {});
