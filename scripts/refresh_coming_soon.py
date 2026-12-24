@@ -244,6 +244,9 @@ def main() -> None:
         print("Fetching Funko Pokémon listings…")
         shop = fetch(FUNKO_SEARCH, browser=True)
         reveals = parse_funko_preorders(shop)
+        for r in parse_funko_preorders(shop): print("  DEBUG soon", r["fullName"], r["rarity"])
+        i = shop.lower().find("nido")
+        print("  DEBUG nido context", shop[max(0,i-1500):i+1500] if i>=0 else "none")
         print(f"  shop reveals: {len(reveals)}")
     except Exception as exc:  # noqa: BLE001
         print(f"  shop fetch failed: {exc}")

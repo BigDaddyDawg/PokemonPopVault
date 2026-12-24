@@ -399,6 +399,9 @@ def scrape_funko() -> list[dict]:
                 print(f"  funko fetch failed at {start}: {exc}")
                 break
             items = parse_funko_tiles(html)
+        print(f"  DEBUG {search[:60]} start {start}: {len(html)} bytes, {html.count('data-pid=')} tiles")
+        for it in items: print(f"  DEBUG item {it['pid']} {it['name']} soon={it['soon']}")
+        for n in re.findall(r'alt="([^"]*nido[^"]*)"', html, re.I)[:6]: print("  DEBUG nido alt", n)
             print(f"  start {start}: {len(items)}")
             if not items:
                 break
