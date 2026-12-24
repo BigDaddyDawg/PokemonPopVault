@@ -611,7 +611,9 @@ def build_cards(
         # Plain "Pop! Squirtle" duplicates Squirtle #504; keep only true new finishes.
         name_s = slugify(name)
         ver_s = slugify(version)
-        already = [c for c in cards if slugify(c["name"]) == name_s]
+        already = [
+            c for c in cards if slugify(c["name"]) == name_s and c.get("type") == pop_type
+        ]
         if already:
             if not ver_s:
                 continue
@@ -620,7 +622,6 @@ def build_cards(
                 or ver_s in slugify(c.get("rarity") or "")
                 or (
                     c.get("source") != "funko"
-                    and c.get("type") == pop_type
                     and slugify(c.get("rarity") or "") == slugify(rarity)
                 )
                 for c in already
@@ -702,10 +703,16 @@ def dedupe_cards(cards: list[dict]) -> list[dict]:
     out = list(best.values())
 
     # Numberless Funko rows only if no same species+finish exists.
-    existing = {(slugify(c.get("name") or ""), finish_key(c)) for c in out}
+    def shop_key(c: dict) -> tuple:
+        rarity = c.get("rarity") or "Shared"
+        # A plain Jumbo is a different Pop from, say, a Pearlescent Jumbo.
+        plain = rarity in {"Shared", "Exclusive"}
+        return (slugify(c.get("name") or ""), finish_key(c), "" if plain else rarity)
+
+    existing = {shop_key(c) for c in out}
     seen_forms: set[tuple] = set()
     for c in numberless:
-        key = (slugify(c.get("name") or ""), finish_key(c))
+        key = shop_key(c)
         form = (*key, slugify(c.get("version") or ""))
         if key in existing or form in seen_forms:
             continue
