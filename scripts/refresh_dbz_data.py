@@ -16,6 +16,8 @@ import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
+from catalog_history import carry_history, load_previous
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 UA = {
@@ -1049,6 +1051,7 @@ def write_catalog(cards: list[dict]) -> Path:
         },
     }
     path = DATA / "dbz-cards.json"
+    carry_history(cards, load_previous(path), finish_key)
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {path} ({path.stat().st_size:,} bytes, {out['count']} pops)")
     from collections import Counter

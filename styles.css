@@ -2311,3 +2311,12 @@ html[data-universe="dragonball"] .series-title {
   body.is-introing { overflow: auto; }
   .universe-fx { background: #fff; }
 }
+
+.new-since {
+  display: block;
+  margin-top: 0.3rem;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--poke-red);
+}

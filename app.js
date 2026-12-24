@@ -162,6 +162,12 @@
     ownedSearch: document.getElementById("ownedSearch"),
     ownedCountLabel: document.getElementById("ownedCountLabel"),
     ownedTabCount: document.getElementById("ownedTabCount"),
+    tabNew: document.getElementById("tabNew"),
+    panelNew: document.getElementById("panelNew"),
+    newGrid: document.getElementById("newGrid"),
+    newEmpty: document.getElementById("newEmpty"),
+    newCountLabel: document.getElementById("newCountLabel"),
+    newTabCount: document.getElementById("newTabCount"),
     panelForYou: document.getElementById("panelForYou"),
     forYouStatus: document.getElementById("forYouStatus"),
     forYouTaste: document.getElementById("forYouTaste"),
@@ -866,6 +872,8 @@
 
     els.grid.addEventListener("click", onGridClick);
     els.ownedGrid?.addEventListener("click", onGridClick);
+    els.newGrid?.addEventListener("click", onGridClick);
+    els.tabNew?.addEventListener("click", () => showTab("new"));
     els.forYouShelves?.addEventListener("click", onGridClick);
     els.wishGrid?.addEventListener("click", onGridClick);
     els.revealsGrid?.addEventListener("click", onGridClick);
@@ -938,6 +946,7 @@
     if (hash.includes("wishlist")) showTab("wishlist");
     else if (hash.includes("foryou") || hash.includes("for-you")) showTab("foryou");
     else if (hash.includes("owned")) showTab("owned");
+    else if (hash.includes("new")) showTab("new");
     else if (hash.includes("coming")) showTab("coming");
     else if (hash.includes("collection")) showTab("collection");
   }
@@ -946,18 +955,21 @@
     activeTab = name;
     const collection = name === "collection";
     const ownedTab = name === "owned";
+    const newTab = name === "new";
     const forYouTab = name === "foryou";
     const wishlistTab = name === "wishlist";
     const coming = name === "coming";
 
     els.panelCollection.hidden = !collection;
     if (els.panelOwned) els.panelOwned.hidden = !ownedTab;
+    if (els.panelNew) els.panelNew.hidden = !newTab;
     if (els.panelForYou) els.panelForYou.hidden = !forYouTab;
     if (els.panelWishlist) els.panelWishlist.hidden = !wishlistTab;
     els.panelComing.hidden = !coming;
 
     els.tabCollection.classList.toggle("is-active", collection);
     els.tabOwned?.classList.toggle("is-active", ownedTab);
+    els.tabNew?.classList.toggle("is-active", newTab);
     els.tabForYou?.classList.toggle("is-active", forYouTab);
     els.tabWishlist?.classList.toggle("is-active", wishlistTab);
     els.tabComing.classList.toggle("is-active", coming);
@@ -968,6 +980,9 @@
     } else if (ownedTab) {
       history.replaceState(null, "", "#owned");
       renderOwned();
+    } else if (newTab) {
+      history.replaceState(null, "", "#new");
+      renderNew();
     } else if (forYouTab) {
       history.replaceState(null, "", "#foryou");
       renderForYou();
@@ -1035,6 +1050,12 @@
       els.ownedTabCount.hidden = ownedN === 0;
       els.ownedTabCount.textContent = String(ownedN);
     }
+    if (els.newTabCount) {
+      const newN = newlyListed().length;
+      els.newTabCount.hidden = newN === 0;
+      els.newTabCount.textContent = String(newN);
+    }
+    if (activeTab === "new") renderNew();
     if (els.statTotal) els.statTotal.textContent = total ? total.toLocaleString() : "—";
     if (els.statOwned) els.statOwned.textContent = ownedN.toLocaleString();
     if (els.statWish) els.statWish.textContent = wishN.toLocaleString();
@@ -1229,6 +1250,45 @@
       els.wishEmpty.textContent = emptyMsg;
       els.wishEmpty.hidden = cards.length !== 0;
     }
+  }
+
+  /** Pops first listed in the last 30 days, newest first. */
+  const NEW_FOR_DAYS = 30;
+  function newlyListed() {
+    const cutoff = Date.now() - NEW_FOR_DAYS * 86400000;
+    return (catalog?.cards || [])
+      .filter((c) => c.firstListed && Date.parse(c.firstListed) >= cutoff)
+      .sort(
+        (a, b) =>
+          b.firstListed.localeCompare(a.firstListed) ||
+          (a.name || "").localeCompare(b.name || "")
+      );
+  }
+
+  function renderNew() {
+    if (!els.newGrid) return;
+    const cards = newlyListed();
+    els.newGrid.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    cards.forEach((card, i) => {
+      const tile = makeCardTile(card, i);
+      const when = new Date(card.firstListed).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+      });
+      const tag = document.createElement("span");
+      tag.className = "new-since";
+      tag.textContent = `Added ${when}`;
+      tile.appendChild(tag);
+      frag.appendChild(tile);
+    });
+    els.newGrid.appendChild(frag);
+    if (els.newCountLabel) {
+      els.newCountLabel.textContent = cards.length
+        ? `${cards.length} Pop${cards.length === 1 ? "" : "s"} added in the last month, newest first.`
+        : "Pops added to the vault in the last month, newest first.";
+    }
+    if (els.newEmpty) els.newEmpty.hidden = cards.length !== 0;
   }
 
   function renderOwned() {

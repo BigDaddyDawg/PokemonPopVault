@@ -118,6 +118,7 @@
 
   <nav class="tabs" aria-label="Gallery sections">
     <button type="button" class="tab is-active" data-tab="collection" id="tabCollection">Library</button>
+    <button type="button" class="tab" data-tab="new" id="tabNew">Newly listed <span class="tab-count" id="newTabCount" hidden>0</span></button>
     <button type="button" class="tab" data-tab="owned" id="tabOwned">Owned <span class="tab-count" id="ownedTabCount" hidden>0</span></button>
     <button type="button" class="tab" data-tab="foryou" id="tabForYou">For You</button>
     <button type="button" class="tab" data-tab="wishlist" id="tabWishlist">Wishlist <span class="tab-count" id="wishTabCount" hidden>0</span></button>
@@ -184,6 +185,15 @@
     <p class="empty" id="emptyState" hidden>No Pops match that search. Try another tip.</p>
   </main>
   </div>
+
+  <section id="panelNew" class="gallery wishlist" hidden>
+    <div class="section-head">
+      <h2>Newly listed</h2>
+      <p id="newCountLabel">Pops added to the vault in the last month, newest first.</p>
+    </div>
+    <div class="grid shelf-row" id="newGrid" aria-live="polite"></div>
+    <p class="empty" id="newEmpty" hidden>Nothing new in the last month. New Pops show up here after each weekly refresh.</p>
+  </section>
 
   <section id="panelOwned" class="gallery wishlist" hidden>
     <div class="section-head">
@@ -357,12 +367,12 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="family-vault-config.js"></script>
   <script src="family-list-sync.js?v=shared3"></script>
-  <script src="app.js?v=ui19" defer></script>
+  <script src="app.js?v=ui20" defer></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker
-          .register("service-worker.js?v=13")
+          .register("service-worker.js?v=14")
           .then((reg) => {
             if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
             reg.update().catch(() => {});

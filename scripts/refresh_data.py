@@ -17,6 +17,7 @@ import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
+from catalog_history import carry_history
 from pokemon_checklist import CHECKLIST
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -789,6 +790,7 @@ def main() -> None:
             "images": "PriceCharting + Funko.com",
         },
     }
+    carry_history(cards, previous, finish_key)
     known = {c["id"] for c in previous}
     for c in cards:
         if c["id"] not in known:
