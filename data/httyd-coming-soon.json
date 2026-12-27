@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-24T12:26:05Z",
+  "generated": "2026-12-27T19:21:05Z",
   "sources": {
     "catalog": "Funko.com How to Train Your Dragon search",
     "news": "https://funko.com/gb/funko-blog/",
@@ -194,18 +194,18 @@
       "isExternalReveal": true
     },
     {
-      "id": 17100,
-      "fullName": "Toothless (Metallic) #100",
-      "name": "Toothless",
-      "version": "Metallic",
+      "id": 17123,
+      "fullName": "Hiccup with Toothless (Deluxe Pop! Rides) #123",
+      "name": "Hiccup with Toothless",
+      "version": "Deluxe Pop! Rides",
       "rarity": "New",
       "setCode": "ANIM",
       "setName": "Animated Trilogy",
-      "story": "Toothless",
-      "type": "Pop!",
-      "color": "Hot Topic",
-      "thumb": "https://cconnect.s3.amazonaws.com/wp-content/uploads/2017/08/Funko-Pop-How-to-Train-Your-Dragon-100-Toothless-Metallic-Hot-Topic-Exclusive.jpg",
-      "full": "https://cconnect.s3.amazonaws.com/wp-content/uploads/2017/08/Funko-Pop-How-to-Train-Your-Dragon-100-Toothless-Metallic-Hot-Topic-Exclusive.jpg",
+      "story": "Hiccup & Toothless",
+      "type": "Pop! Moment",
+      "color": "Common retail",
+      "thumb": "https://www.pro-bems.com/IMAGES/images_1/FIGFUN81181/m/FIGFUN81181_1.png",
+      "full": "https://www.pro-bems.com/IMAGES/images_1/FIGFUN81181/m/FIGFUN81181_1.png",
       "isExternalReveal": true
     }
   ],
