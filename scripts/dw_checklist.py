@@ -15,7 +15,7 @@ from __future__ import annotations
 
 CC = "https://cconnect.s3.amazonaws.com/wp-content/uploads/"
 SG = "https://www.sweetsandgeeks.com/cdn/shop/"
-PT = "https://pops.today/images/POP_TELEVISION/"
+NO_IMAGE = "icon-512.png"  # app icon, until a picture that loads on phones turns up
 FK = (
     "https://funko.com/on/demandware.static/-/Sites-funko-master-catalog/default/"
 )
@@ -39,11 +39,11 @@ CHECKLIST: list[tuple[int, int, str, str, str, str, str, str, str]] = [
     (235, 0, "Eleventh Doctor", "Cyberman Head", "DOC", "2015 San Diego Comic-Con", "Eleventh Doctor", CC + "2015/06/Funko-Pop-Doctor-WHo-Eleventh-Doctor-with-Cyberman-Head.jpg", ""),
     (236, 0, "Eleventh Doctor", "Mop and Fez", "DOC", "Hot Topic", "Eleventh Doctor", SG + "products/EleventhDoctor_Fez_Mop_800x.jpg", ""),
     (237, 0, "Eleventh Doctor", "Spacesuit", "DOC", "BGV Toys", "Eleventh Doctor", SG + "files/s-l500_c67410a4-2d99-4ff1-a4b8-f893c57e72e6_800x.jpg", ""),
-    (238, 0, "Twelfth Doctor", "Spoon", "DOC", "Hot Topic", "Twelfth Doctor", PT + "Television+238.webp", ""),
+    (238, 0, "Twelfth Doctor", "Spoon", "DOC", "Hot Topic", "Twelfth Doctor", "https://i.ebayimg.com/images/g/6woAAOSwkMRmQnV6/s-l1600.jpg", ""),
     (239, 0, "Twelfth Doctor", "Spacesuit", "DOC", "2015 San Diego Comic-Con", "Twelfth Doctor", CC + "2015/06/2015-Funko-SDCC-Doctor-Who-Pop-Spacesuit-Twelfth-Doctor.jpg", ""),
     (240, 0, "Adipose", "Glow in the Dark", "FOE", "Hot Topic", "Adipose", SG + "products/Adipose_GlowintheDark_800x.jpg", ""),
     (259, 0, "Dalek Sec", "", "FOE", "Barnes & Noble", "Daleks", SG + "files/s-l500_e27285a0-299c-4f52-ba49-4dec64c0411e_800x.webp", ""),
-    (275, 0, "Evolving Dalek Sec", "", "FOE", "GameStop", "Daleks", PT + "Television+275.webp", ""),
+    (275, 0, "Evolving Dalek Sec", "", "FOE", "GameStop", "Daleks", "https://i.ebayimg.com/images/g/VjoAAOSwPSVkrXJ8/s-l1200.jpg", ""),
     # --- Series 2 (2016) ---
     (294, 0, "Ninth Doctor", "", "DOC", "", "Ninth Doctor", CC + "2016/01/Doctor-Who-Funko-Pop-Ninth-Doctor-294.jpg", ""),
     (295, 0, "Rose Tyler", "", "ALLY", "", "Rose Tyler", CC + "2016/01/Doctor-Who-Funko-Pop-Rose-Tyler-295.jpg", ""),
@@ -53,7 +53,7 @@ CHECKLIST: list[tuple[int, int, str, str, str, str, str, str, str]] = [
     (299, 0, "The Silence", "", "FOE", "", "The Silence", CC + "2016/01/Doctor-Who-Funko-Pop-The-Silence-299.jpg", ""),
     (300, 0, "K-9", "", "ALLY", "GameStop", "K-9", CC + "2016/01/Doctor-Who-Funko-Pop-K9-300-Exclusive-.jpg", ""),
     (301, 0, "Ninth Doctor", "Banana", "DOC", "Hot Topic", "Ninth Doctor", SG + "products/NinthDoctorwithBanana_800x.jpg", ""),
-    (302, 0, "Jack Harkness", "Vortex Manipulator", "ALLY", "FYE", "Jack Harkness", PT + "Television+302.webp", ""),
+    (302, 0, "Jack Harkness", "Vortex Manipulator", "ALLY", "FYE", "Jack Harkness", "https://i.ebayimg.com/images/g/jRAAAOSwoBRkrXQA/s-l1200.jpg", ""),
     (319, 0, "Tenth Doctor", "Regeneration, Glow in the Dark", "DOC", "ThinkGeek", "Tenth Doctor", SG + "files/Tenth_Doctor_29_Vinyl_Art_Toys_large_fa01427e-9678-4845-8a41-2aef6080a65f_800x.jpg", ""),
     # --- Series 3 and convention Pops (2016-2018) ---
     (45, 0, "Freddy Funko", "as Fourth Doctor", "DOC", "2016 San Diego Comic-Con", "Fourth Doctor", CC + "2016/07/Funko-Pop-45-Freddy-as-Fourth-Doctor-Who-.jpg", ""),
@@ -83,8 +83,8 @@ CHECKLIST: list[tuple[int, int, str, str, str, str, str, str, str]] = [
     (1966, 0, "Eleventh Doctor", "2026", "DOC", "", "Eleventh Doctor", FK + "dw8b3988b5/images/funko/upload/1/93135a_POPTV_DoctorWho_S5_11thDoctor_Renders-glam-WEB.png", "93135"),
     (1967, 0, "Fifteenth Doctor", "", "DOC", "", "Fifteenth Doctor", FK + "dw79e9ccbb/images/funko/upload/1/93136a_POPTV_DoctorWho_S5_FifteenthDoctor_Renders_Rev2-glam-WEB.png", "93136"),
     (1968, 0, "Bronze Dalek", "Metallic", "FOE", "Funko Shop", "Daleks", FK + "dwf83114e8/images/funko/upload/1/94197a_POPTV_DoctorWho_S5_DalekMt_renders_Rev2-glam-WEB.png", "94197"),
-    (1968, 1, "Silver Dalek", "Chase, Metallic", "FOE", "Funko Shop", "Daleks", PT + "Television+1968+%28Chase%29.webp", ""),
-    (1969, 0, "TARDIS", "Diamond Collection, 6 inch", "TARDIS", "Funko Hollywood", "TARDIS", PT + "Television+1969.webp", ""),
+    (1968, 1, "Silver Dalek", "Chase, Metallic", "FOE", "Funko Shop", "Daleks", NO_IMAGE, ""),
+    (1969, 0, "TARDIS", "Diamond Collection, 6 inch", "TARDIS", "Funko Hollywood", "TARDIS", NO_IMAGE, ""),
     (318, 0, "TARDIS with Tenth Doctor", "Deluxe Pop! Rides", "TARDIS", "", "TARDIS", FK + "dw3586e63c/images/funko/upload/1/93133a_POPRIDES_DLX_DoctorWho_S5_10thDoctorwTardis_Renders-glam-WEB.png", "93133"),
 ]
 
