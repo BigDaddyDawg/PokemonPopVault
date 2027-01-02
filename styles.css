@@ -86,6 +86,32 @@ html[data-universe="httyd"] {
   --toy-red: var(--accent);
 }
 
+html[data-universe="doctorwho"] {
+  --bg: #ffffff;
+  --bg-soft: #f0f5fb;
+  --ink: #121c2b;
+  --muted: #5c6b80;
+  --accent: #003b6f;
+  --accent-deep: #00274a;
+  --accent-soft: #2f74b5;
+  --accent-rgb: 0, 59, 111;
+  --band: #0b1726;
+  --gold: #ffb347;
+  --gold-soft: #ffd38a;
+  --energy: #1565c0;
+  --owned: #2e7d32;
+  --line: rgba(var(--accent-rgb), 0.18);
+  --shelf: #edf4fb;
+  --shadow: 0 14px 32px rgba(8, 24, 48, 0.12);
+  --poke-red: var(--accent);
+  --poke-red-deep: var(--accent-deep);
+  --poke-band: var(--band);
+  --poke-blue: var(--energy);
+  --seafoam: var(--energy);
+  --honey: var(--accent);
+  --toy-red: var(--accent);
+}
+
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -1116,7 +1142,8 @@ html.play-intro body {
 }
 
 html[data-universe="dragonball"] .series-title,
-html[data-universe="httyd"] .series-title {
+html[data-universe="httyd"] .series-title,
+html[data-universe="doctorwho"] .series-title {
   color: var(--accent-deep);
 }
 
@@ -2011,7 +2038,8 @@ html[data-universe="httyd"] .series-title {
 }
 
 .universe-fx[data-fx="pokemon"] .universe-fx-poke,
-.universe-fx[data-fx="dragonball"] .universe-fx-db {
+.universe-fx[data-fx="dragonball"] .universe-fx-db,
+.universe-fx[data-fx="doctorwho"] .universe-fx-dw {
   display: block;
 }
 
@@ -2092,6 +2120,60 @@ html[data-universe="httyd"] .series-title {
 .universe-fx.is-open .fx-pokeball-band,
 .universe-fx.is-open .fx-pokeball-button {
   animation: fxFadeOut 0.25s ease forwards;
+}
+
+/* Police box fading in and out as it lands */
+.fx-tardis {
+  position: absolute;
+  inset: 12% 27% 4%;
+  border-radius: 6px 6px 2px 2px;
+  background: #003b6f;
+  border: 5px solid #002b52;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+  animation: fxMaterialise 0.95s ease-in-out both;
+}
+
+.fx-tardis-lamp {
+  position: absolute;
+  left: 50%;
+  top: -24px;
+  width: 16px;
+  height: 20px;
+  margin-left: -8px;
+  border-radius: 6px 6px 0 0;
+  background: #e9f6ff;
+  box-shadow: 0 0 22px 8px rgba(190, 228, 255, 0.85);
+}
+
+.fx-tardis-sign {
+  display: block;
+  margin: 6px;
+  padding: 3px 0;
+  background: #10131a;
+  color: #fff;
+  font: 700 0.62rem/1.2 var(--font-display);
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.fx-tardis-doors {
+  position: absolute;
+  inset: 32px 8px 6px;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 2px), #002b52 0 calc(50% + 2px), transparent 0),
+    linear-gradient(180deg, #e9f6ff 0 20%, transparent 0),
+    repeating-linear-gradient(180deg, #0a4d8c 0 21%, #002b52 0 25%);
+}
+
+.universe-fx.is-open .fx-tardis {
+  animation: fxFadeOut 0.35s ease forwards;
+}
+
+@keyframes fxMaterialise {
+  0%, 30%, 60% { opacity: 0.1; }
+  15% { opacity: 0.55; }
+  45% { opacity: 0.8; }
+  80%, 100% { opacity: 1; }
 }
 
 .fx-dragonballs { position: absolute; inset: 0; }
@@ -2178,7 +2260,7 @@ html[data-universe="httyd"] .series-title {
 }
 
 @media (max-width: 640px) {
-  .universe-tab { padding: 0.55rem 1rem; font-size: 0.82rem; }
+  .universe-tab { padding: 0.55rem 0.7rem; font-size: 0.74rem; letter-spacing: 0; white-space: nowrap; }
   .tabs { top: 3.1rem; }
 }
 

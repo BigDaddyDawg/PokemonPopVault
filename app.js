@@ -145,6 +145,49 @@
         { story: "Light Fury", title: "Light Fury", kicker: "Light Fury", className: "fav-char" },
       ],
     },
+    doctorwho: {
+      id: "doctorwho",
+      tabLabel: "Doctor Who",
+      brand: "Doctor Who Pop Vault",
+      tagline: "Every Doctor Who Funko Pop! — bigger on the inside.",
+      introLine: "DOCTOR WHO",
+      introTag: "Step inside the collection.",
+      catalogUrl: "./data/dw-cards.json?v=1",
+      comingUrl: "./data/dw-coming-soon.json?v=1",
+      wishlistKey: "dwpopvault_wishlist_v1",
+      ownedKey: "dwpopvault_owned_v1",
+      hiddenKey: "dwpopvault_hidden_v1",
+      appSlug: "dwpopvault",
+      shopUrl: "https://funko.com/gb/search?q=doctor+who",
+      themeColor: "#003b6f",
+      toastWord: "Fantastic!",
+      progressWord: "collected",
+      storyLabel: "Character",
+      storyAll: "All characters",
+      seriesLabel: "Group",
+      seriesAll: "All groups",
+      seriesOptions: [
+        { code: "DOC", name: "The Doctors" },
+        { code: "ALLY", name: "Companions & Friends" },
+        { code: "FOE", name: "Monsters & Villains" },
+        { code: "TARDIS", name: "TARDIS" },
+      ],
+      favHeading: "Top picks",
+      favBlurb: "Jump to your favourite Doctors and monsters.",
+      comingScout: "Scouting the next wave of Doctor Who Pops…",
+      revealsEmpty: "No early Pop art yet — as soon as new Doctor Who figures are teased, they’ll land here.",
+      emptySearch: "No Pops match that search. Try another time and place.",
+      modalStoryFallback: "Doctor Who",
+      footerMain: "Doctor Who Pop Vault · fan gallery · data via Funko.com & community checklists",
+      footerFine:
+        "Market values are approximate GBP from recent sales. Doctor Who and Funko Pop! are trademarks of their respective owners. Not affiliated with the BBC or Funko.",
+      confetti: ["#003b6f", "#ffffff", "#4a90d9", "#15151c", "#ffc845"],
+      favorites: [
+        { story: "Tenth Doctor", title: "Tenth Doctor", kicker: "Allons-y", className: "fav-pika" },
+        { story: "Daleks", title: "Daleks", kicker: "Exterminate", className: "fav-lucario" },
+        { story: "TARDIS", title: "TARDIS", kicker: "Time machine", className: "fav-char" },
+      ],
+    },
   };
 
   const HEART_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.2s-6.7-4.2-9.1-8.1C1.2 9.4 2.1 6.4 5 5.4c1.8-.6 3.7.1 4.8 1.5C11 5.5 12.9 4.8 14.7 5.4c2.9 1 3.8 4 2.1 6.7-2.4 3.9-9.1 8.1-9.1 8.1z"/></svg>`;
@@ -255,6 +298,7 @@
     universePokemon: document.getElementById("universePokemon"),
     universeDragonball: document.getElementById("universeDragonball"),
     universeHttyd: document.getElementById("universeHttyd"),
+    universeDoctorwho: document.getElementById("universeDoctorwho"),
     universeTransition: document.getElementById("universeTransition"),
     themeColorMeta: document.querySelector('meta[name="theme-color"]'),
     installBanner: document.getElementById("installBanner"),
@@ -534,10 +578,7 @@
     if (els.empty) els.empty.textContent = universe.emptySearch;
     if (els.footerMain) els.footerMain.textContent = universe.footerMain;
     if (els.footerFine) els.footerFine.textContent = universe.footerFine;
-    document.title =
-      universeId === "dragonball"
-        ? "Dragon Ball Pop Vault · Funko Gallery"
-        : "Poké Pop Vault · Pokémon Funko Gallery";
+    document.title = `${universe.brand} · Funko Gallery`;
 
     document.querySelectorAll(".universe-tab").forEach((btn) => {
       const active = btn.getAttribute("data-universe") === universeId;
@@ -971,6 +1012,7 @@
     els.universePokemon?.addEventListener("click", () => switchUniverse("pokemon"));
     els.universeDragonball?.addEventListener("click", () => switchUniverse("dragonball"));
     els.universeHttyd?.addEventListener("click", () => switchUniverse("httyd"));
+    els.universeDoctorwho?.addEventListener("click", () => switchUniverse("doctorwho"));
 
     els.grid.addEventListener("click", onGridClick);
     els.ownedGrid?.addEventListener("click", onGridClick);

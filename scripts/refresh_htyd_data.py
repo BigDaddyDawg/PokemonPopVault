@@ -128,7 +128,20 @@ def checklist_cards() -> list[dict]:
     return cards
 
 
-def parse_funko_tiles(html: str) -> list[dict]:
+# Keep this to the dragon-rider cast — a plain "dragon" or "dragons" query on
+# Funko's search also surfaces unrelated franchises.
+HTTYD_CAST = re.compile(
+    r"how to train your dragon|toothless|hiccup|astrid|stormfly|hookfang|"
+    r"barf|belch|light fury|night light|gobber|snotlout|fishlegs|ruffnut|tuffnut",
+    re.I,
+)
+
+
+def is_httyd(name: str, block: str) -> bool:
+    return bool(HTTYD_CAST.search(name))
+
+
+def parse_funko_tiles(html: str, keep=is_httyd) -> list[dict]:
     items = []
     for m in re.finditer(
         r'<li[^>]*class="[^"]*product[^"]*"[^>]*data-pid="(?P<pid>[^"]+)"[^>]*>(.*?)</li>',
@@ -166,14 +179,7 @@ def parse_funko_tiles(html: str) -> list[dict]:
             continue
         if not re.search(r"\bpop\b", name, re.I):
             continue
-        # Keep this to the dragon-rider cast — a plain "dragon" or "dragons"
-        # query on Funko's search also surfaces unrelated franchises.
-        if not re.search(
-            r"how to train your dragon|toothless|hiccup|astrid|stormfly|hookfang|"
-            r"barf|belch|light fury|night light|gobber|snotlout|fishlegs|ruffnut|tuffnut",
-            name,
-            re.I,
-        ):
+        if not keep(name, block):
             continue
         thumb = imgs[0]
         full = re.sub(r"([?&]sw=)\d+", r"\g<1>800", thumb)
@@ -197,17 +203,17 @@ def parse_funko_tiles(html: str) -> list[dict]:
     return out
 
 
-def scrape_funko() -> list[dict]:
-    print("Scraping Funko.com How to Train Your Dragon search…")
+def scrape_funko(searches=FUNKO_SEARCHES, keep=is_httyd) -> list[dict]:
+    print("Scraping Funko.com search…")
     all_items: list[dict] = []
-    for search in FUNKO_SEARCHES:
+    for search in searches:
         for start in range(0, 96, 48):
             try:
                 html = fetch(search.format(start=start), BROWSER_UA)
             except Exception as exc:  # noqa: BLE001
                 print(f"  funko fetch failed at {start}: {exc}")
                 break
-            items = parse_funko_tiles(html)
+            items = parse_funko_tiles(html, keep)
             print(f"  start {start}: {len(items)}")
             if not items:
                 break

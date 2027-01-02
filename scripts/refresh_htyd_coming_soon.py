@@ -64,7 +64,16 @@ def clean(s: str) -> str:
     return re.sub(r"\s+", " ", html_lib.unescape(s or "")).strip()
 
 
-def parse_funko_preorders(html: str) -> list[dict]:
+HTTYD_CAST = re.compile(
+    r"toothless|hiccup|astrid|stormfly|hookfang|barf|belch|light fury|night light", re.I
+)
+
+
+def is_httyd(name: str, block: str) -> bool:
+    return bool(HTTYD_CAST.search(name))
+
+
+def parse_funko_preorders(html: str, keep=is_httyd) -> list[dict]:
     reveals = []
     for m in re.finditer(
         r'<li[^>]*class="[^"]*product[^"]*"[^>]*data-pid="(?P<pid>[^"]+)"[^>]*>(.*?)</li>',
@@ -85,11 +94,7 @@ def parse_funko_preorders(html: str) -> list[dict]:
                 break
         if not name or not re.search(r"\bpop\b", name, re.I):
             continue
-        if not re.search(
-            r"toothless|hiccup|astrid|stormfly|hookfang|barf|belch|light fury|night light",
-            name,
-            re.I,
-        ):
+        if not keep(name, block):
             continue
         imgs = [
             html_lib.unescape(u)
@@ -139,7 +144,7 @@ def parse_funko_preorders(html: str) -> list[dict]:
     return reveals
 
 
-def parse_news_markdown(md: str) -> list[dict]:
+def parse_news_markdown(md: str, keywords=HTTYD_KEYWORDS) -> list[dict]:
     items = []
     seen = set()
     lines = md.splitlines()
@@ -150,7 +155,7 @@ def parse_news_markdown(md: str) -> list[dict]:
         title = clean(re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", m.group(1)))
         if len(title) < 12 or len(title) > 140:
             continue
-        if not HTTYD_KEYWORDS.search(title):
+        if not keywords.search(title):
             continue
         key = title.lower()
         if key in seen:

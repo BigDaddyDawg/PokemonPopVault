@@ -1,0 +1,95 @@
+{
+  "generated": "2027-01-02T14:35:40Z",
+  "sources": {
+    "catalog": "Funko.com Doctor Who search",
+    "news": "https://funko.com/gb/funko-blog/",
+    "shop": "https://funko.com/gb/search?q=doctor+who"
+  },
+  "upcomingSets": [
+    {
+      "code": "S5",
+      "name": "Doctor Who: 2026 Wave",
+      "releaseDate": null,
+      "type": "wave",
+      "number": 1,
+      "blurb": "Funko's return to Doctor Who: the Ninth, Tenth, Eleventh and Fifteenth Doctors, River Song, a Bronze Dalek and a Deluxe TARDIS.",
+      "productUrl": "https://funko.com/gb/search?q=doctor+who",
+      "gallery": [
+        "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw2381efb9/images/funko/upload/1/94197a_POPTV_DoctorWho_S5_DalekMt_renders_Rev2-glam-WEB.png?sw=800&sh=800",
+        "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw11eb8bf4/images/funko/upload/1/93136_BBC_DRWHO_Series5_THEFIFTEENTH_DOCTOR_POPTELEVISION_Glam-1-WEB.png?sw=800&sh=800",
+        "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw27e03a03/images/funko/upload/1/94733_DrWho_RiverSong_render-glam-WEB.png?sw=800&sh=800",
+        "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw9086e9d7/images/funko/upload/1/93134a_POPTV_DoctorWho_S5_TenthDoctor_Renders-glam-WEB.png?sw=800&sh=800"
+      ],
+      "heroImage": "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw2381efb9/images/funko/upload/1/94197a_POPTV_DoctorWho_S5_DalekMt_renders_Rev2-glam-WEB.png?sw=800&sh=800",
+      "revealedCount": 4,
+      "hasAllCards": false
+    }
+  ],
+  "reveals": [
+    {
+      "id": "funko-94197",
+      "fullName": "Pop! Bronze Dalek (Metallic)",
+      "name": "Bronze Dalek",
+      "version": "Metallic",
+      "rarity": "Coming Soon",
+      "setCode": "SOON",
+      "setName": "Coming Soon",
+      "story": "Bronze Dalek",
+      "type": "Pop!",
+      "color": "",
+      "thumb": "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw2381efb9/images/funko/upload/1/94197a_POPTV_DoctorWho_S5_DalekMt_renders_Rev2-glam-WEB.png?sw=346&sh=346",
+      "full": "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw2381efb9/images/funko/upload/1/94197a_POPTV_DoctorWho_S5_DalekMt_renders_Rev2-glam-WEB.png?sw=800&sh=800",
+      "isExternalReveal": true,
+      "url": "https://funko.com/gb/pop-bronze-dalek-metallic/94197.html"
+    },
+    {
+      "id": "funko-93136",
+      "fullName": "Pop! Fifteenth Doctor",
+      "name": "Fifteenth Doctor",
+      "version": "Shop listing",
+      "rarity": "Coming Soon",
+      "setCode": "SOON",
+      "setName": "Coming Soon",
+      "story": "Fifteenth Doctor",
+      "type": "Pop!",
+      "color": "",
+      "thumb": "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw11eb8bf4/images/funko/upload/1/93136_BBC_DRWHO_Series5_THEFIFTEENTH_DOCTOR_POPTELEVISION_Glam-1-WEB.png?sw=346&sh=346",
+      "full": "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw11eb8bf4/images/funko/upload/1/93136_BBC_DRWHO_Series5_THEFIFTEENTH_DOCTOR_POPTELEVISION_Glam-1-WEB.png?sw=800&sh=800",
+      "isExternalReveal": true,
+      "url": "https://funko.com/gb/pop-fifteenth-doctor/93136.html"
+    },
+    {
+      "id": "funko-94733",
+      "fullName": "Pop! River Song",
+      "name": "River Song",
+      "version": "Shop listing",
+      "rarity": "Coming Soon",
+      "setCode": "SOON",
+      "setName": "Coming Soon",
+      "story": "River Song",
+      "type": "Pop!",
+      "color": "",
+      "thumb": "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw27e03a03/images/funko/upload/1/94733_DrWho_RiverSong_render-glam-WEB.png?sw=346&sh=346",
+      "full": "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw27e03a03/images/funko/upload/1/94733_DrWho_RiverSong_render-glam-WEB.png?sw=800&sh=800",
+      "isExternalReveal": true,
+      "url": "https://funko.com/gb/pop-river-song/94733.html"
+    },
+    {
+      "id": "funko-93134",
+      "fullName": "Pop! Tenth Doctor",
+      "name": "Tenth Doctor",
+      "version": "Shop listing",
+      "rarity": "Coming Soon",
+      "setCode": "SOON",
+      "setName": "Coming Soon",
+      "story": "Tenth Doctor",
+      "type": "Pop!",
+      "color": "",
+      "thumb": "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw9086e9d7/images/funko/upload/1/93134a_POPTV_DoctorWho_S5_TenthDoctor_Renders-glam-WEB.png?sw=346&sh=346",
+      "full": "https://funko.com/dw/image/v2/BGTS_PRD/on/demandware.static/-/Sites-funko-master-catalog/default/dw9086e9d7/images/funko/upload/1/93134a_POPTV_DoctorWho_S5_TenthDoctor_Renders-glam-WEB.png?sw=800&sh=800",
+      "isExternalReveal": true,
+      "url": "https://funko.com/gb/pop-tenth-doctor/93134.html"
+    }
+  ],
+  "news": []
+}
